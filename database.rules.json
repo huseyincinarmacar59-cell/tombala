@@ -1,0 +1,35 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && $code.matches(/^[0-9]{4}$/) && (data.child('meta/host').val() === auth.uid || ((!data.exists() || data.child('meta/createdAt').val() < now - 172800000) && newData.child('meta/host').val() === auth.uid))",
+        "meta": {
+          "host": { ".validate": "newData.isString()" },
+          "mode": { ".validate": "newData.val() === 'tablet' || newData.val() === 'telefon'" },
+          "createdAt": { ".validate": "newData.isNumber() && newData.val() <= now" },
+          "$diger": { ".validate": false }
+        },
+        "players": {
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid && root.child('rooms/' + $code + '/meta').exists()",
+            ".validate": "newData.hasChildren(['name', 'joinedAt'])",
+            "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14" },
+            "joinedAt": { ".validate": "newData.isNumber()" },
+            "online": { ".validate": "newData.isBoolean()" },
+            "auto": { ".validate": "newData.isBoolean()" },
+            "$diger": { ".validate": false }
+          }
+        },
+        "marks": {
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid && root.child('rooms/' + $code + '/players/' + $uid).exists()",
+            "$n": { ".validate": "$n.matches(/^n([1-9]|[1-8][0-9]|90)$/) && newData.val() === true" }
+          }
+        }
+      }
+    }
+  }
+}
